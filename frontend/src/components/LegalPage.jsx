@@ -4,6 +4,7 @@
 */
 import '../legal.css'
 import { usePageSeo } from '../lib/usePageSeo'
+import { CONTACT_EMAIL, CONTACT_MAILTO } from '../lib/contact'
 
 export default function LegalPage({ eyebrow, title, updated, sections, pageTitle, pageDescription, path }) {
   usePageSeo(pageTitle, pageDescription, path)
@@ -41,7 +42,7 @@ export default function LegalPage({ eyebrow, title, updated, sections, pageTitle
         <div className="lg-contact-box">
           <strong>Questions about this policy?</strong>
           <p style={{ margin: '8px 0 0', fontSize: 14 }}>
-            Reach us at <a href="mailto:kingshuk@leadstrategus.com">kingshuk@leadstrategus.com</a> or through
+            Reach us at <a href={CONTACT_MAILTO}>{CONTACT_EMAIL}</a> or through
             our <a href="/contact">contact page</a>.
           </p>
           <p style={{ margin: '12px 0 0', fontSize: 13, color: 'var(--ink-faint, #6B7680)' }}>

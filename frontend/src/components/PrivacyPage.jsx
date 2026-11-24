@@ -4,6 +4,7 @@
   and does, not generic boilerplate - see the section list below.
 */
 import LegalPage from './LegalPage'
+import { CONTACT_EMAIL } from '../lib/contact'
 
 const SECTIONS = [
   {
@@ -48,7 +49,7 @@ const SECTIONS = [
     heading: 'Outreach on your behalf and third-party contacts',
     paragraphs: [
       'For paid packages, we conduct outreach to potential meeting contacts at target companies on your behalf. To do this we process business contact information (such as name, job title, company, and business email) for individuals at companies matching your ideal customer profile. This information is obtained from publicly available sources and licensed business-data providers',
-      'We process this data on the basis of our and your legitimate interests in business-to-business relationship-building, balanced against the rights of the individuals contacted. Where required by applicable law, outreach is conducted only through permitted channels and includes clear identification of the sender and a means to opt out. Individuals contacted may object to this processing or request deletion at any time by contacting kingshuk@leadstrategus.com.',
+      'We process this data on the basis of our and your legitimate interests in business-to-business relationship-building, balanced against the rights of the individuals contacted. Where required by applicable law, outreach is conducted only through permitted channels and includes clear identification of the sender and a means to opt out. Individuals contacted may object to this processing or request deletion at any time by contacting ' + CONTACT_EMAIL + '.',
       'You remain responsible for complying with your own obligations under applicable anti-spam and data-protection law when you communicate with any contact introduced to you through the Service.',
     ],
   },

@@ -14,6 +14,7 @@ import toast from 'react-hot-toast'
 import { api } from '../api/client'
 import { pushEvent } from '../lib/gtm'
 import { usePageSeo } from '../lib/usePageSeo'
+import { SITE_SOURCE, SITE_DOMAIN } from '../lib/contact'
 import '../legal.css'
 import '../icp-form.css'
 import '../ranking.css'
@@ -110,7 +111,12 @@ export default function ContactPage({ onSubmitted }) {
       formData.append('service', SERVICE_OPTIONS.find(o => o.value === service)?.label || 'General enquiry')
       formData.append('message', message.trim())
       if (linkedin.trim()) formData.append('linkedin', linkedin.trim())
-      formData.append('subject', `New ${service ? SERVICE_OPTIONS.find(o => o.value === service)?.label : 'general'} enquiry from ${name.trim()}`)
+      formData.append('subject', `[${SITE_SOURCE}] New ${service ? SERVICE_OPTIONS.find(o => o.value === service)?.label : 'general'} enquiry from ${name.trim()}`)
+      // Hidden source tags - every site posts to the same shared inbox, so
+      // these make it obvious the enquiry came from ExpoToFunnel.
+      formData.append('from_name', `${SITE_SOURCE} Website`)
+      formData.append('source_website', SITE_DOMAIN)
+      formData.append('source_page', window.location.href)
 
       const response = await fetch('https://api.web3forms.com/submit', {
         method: 'POST',
