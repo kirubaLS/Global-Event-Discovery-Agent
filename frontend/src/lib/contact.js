@@ -3,13 +3,13 @@
   the source tag stamped on every enquiry.
 
   LeadStrategus uses one shared inbox (mail@leadstrategus.com) across all
-  of its sites. To tell ExpoToFunnel enquiries apart we use plus
-  addressing: mail+expotofunnel@leadstrategus.com still lands in the
-  mail@ inbox (Google Workspace delivers +tags automatically), but the
-  "To:" line shows "+expotofunnel", so it can be filtered or labelled.
+  of its sites. To tell ExpoToFunnel enquiries apart, the address stays
+  the same but the source is hidden inside the message: mailto links
+  pre-fill an "[ExpoToFunnel]" subject, and the contact form adds hidden
+  source fields (see ContactPage.jsx).
 */
 export const SITE_SOURCE = 'ExpoToFunnel'
 export const SITE_DOMAIN = 'expotofunnel.com'
-export const CONTACT_EMAIL = 'mail+expotofunnel@leadstrategus.com'
+export const CONTACT_EMAIL = 'mail@leadstrategus.com'
 export const CONTACT_MAILTO =
   `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(`[${SITE_SOURCE}] Enquiry`)}`
