@@ -1,4 +1,4 @@
-Contact: mailto:security@expotofunnel.com
+Contact: mailto:mail@leadstrategus.com?subject=%5BExpoToFunnel%5D%20Security%20report
 Expires: 2027-07-27T00:00:00.000Z
 Preferred-Languages: en
 Canonical: https://www.expotofunnel.com/.well-known/security.txt
