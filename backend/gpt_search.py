@@ -23,7 +23,7 @@ from datetime import date
 
 from loguru import logger
 
-from config import get_settings
+from config import get_settings, is_reasoning_model
 
 settings = get_settings()
 
@@ -213,7 +213,7 @@ async def run_gpt_event_search(profile: dict) -> dict:
     if not settings.openai_api_key:
         raise RuntimeError("OPENAI_API_KEY is not set")
 
-    from openai import AsyncOpenAI
+    from openai import AsyncOpenAI, BadRequestError
     client = AsyncOpenAI(api_key=settings.openai_api_key,
                          timeout=settings.openai_timeout_seconds)
 
@@ -225,18 +225,28 @@ async def run_gpt_event_search(profile: dict) -> dict:
             {"role": "user",   "content": build_user_prompt(profile)},
         ],
     )
-    # Reasoning models (gpt-5, o-series) accept an effort control -
-    # "low" cuts the wait from minutes to tens of seconds. Non-reasoning
-    # models (gpt-4o) reject the param, so only send it where valid.
-    model = settings.openai_search_model.lower()
-    if model.startswith(("gpt-5", "o1", "o3", "o4")):
+    # Reasoning models (gpt-5 and later, o-series) accept an effort
+    # control - "low" cuts the wait from minutes to tens of seconds.
+    # Legacy non-reasoning models reject the param, so only send it
+    # where valid.
+    if is_reasoning_model(settings.openai_search_model):
         kwargs["reasoning"] = {"effort": settings.openai_reasoning_effort}
 
     import time
     t0 = time.monotonic()
     logger.info(f"GPT web search started (model={settings.openai_search_model}, "
                 f"effort={kwargs.get('reasoning', {}).get('effort', '-')})")
-    resp = await client.responses.create(**kwargs)
+    try:
+        resp = await client.responses.create(**kwargs)
+    except BadRequestError as e:
+        # A model that rejects this effort value fails instantly with a
+        # 400 - retry once on the model's default effort rather than
+        # failing the whole search.
+        if "reasoning" not in kwargs or "reasoning" not in str(e).lower():
+            raise
+        logger.warning(f"GPT web search: reasoning param rejected, retrying without it: {e}")
+        kwargs.pop("reasoning")
+        resp = await client.responses.create(**kwargs)
     logger.info(f"GPT web search responded in {time.monotonic() - t0:.0f}s")
     payload = _extract_json(resp.output_text)
     events = _validate_events(payload.get("events"), profile)

@@ -22,22 +22,24 @@ class Settings(BaseSettings):
     # ── OpenAI (ChatGPT with real web search) ─────────────────────
     openai_api_key: str = ""
     # Must be a model that supports the Responses API `web_search` tool.
-    # gpt-5 (reasoning): most thorough web search + verification. Runs
-    # ~1-3 min at low effort; the async job + polling flow (routes_search)
-    # covers the wait. Needs OpenAI credit on the account - an empty
-    # balance makes the call fail/stall. Switch to gpt-4o for faster,
-    # cheaper (but less thorough) runs via OPENAI_SEARCH_MODEL.
-    openai_search_model: str = "gpt-5"
-    # Reasoning effort for gpt-5/o-series: low keeps the iterative
+    # gpt-6.2-sol (reasoning flagship): OpenAI's listed replacement for
+    # gpt-5, which was shut down on 2026-12-11. Most thorough web search
+    # + verification; the async job + polling flow (routes_search) covers
+    # the wait. Needs OpenAI credit on the account - an empty balance
+    # makes the call fail/stall. For cheaper/faster (less thorough) runs
+    # set OPENAI_SEARCH_MODEL=gpt-6.1-terra.
+    openai_search_model: str = "gpt-6.2-sol"
+    # Reasoning effort for the search model: low keeps the iterative
     # search-and-verify behaviour but cuts thinking time from minutes
     # to tens of seconds. Raise to "medium" only if result quality dips.
     openai_reasoning_effort: str = "low"
     openai_timeout_seconds: int = 240
     # Small/cheap model for the live ICP-form parse (role+industry chips).
     # No web search - one tiny JSON completion per debounced form edit.
-    # gpt-4.1-nano: no reasoning pass, sub-second replies, ~$0.10/M input
-    # - the chips must feel instant, this is a UI hint not the search.
-    openai_parse_model: str = "gpt-4.1-nano"
+    # gpt-6-luna: smallest current tier, OpenAI's listed replacement for
+    # the retired nano models (gpt-4.1-nano was shut down 2026-10-23).
+    # The chips must feel instant, this is a UI hint not the search.
+    openai_parse_model: str = "gpt-6-luna"
 
     # ── Storage (optional - Neon Postgres). Unset = nothing stored. ─
     database_url: str = ""
@@ -94,3 +96,11 @@ class Settings(BaseSettings):
 @lru_cache()
 def get_settings() -> Settings:
     return Settings()
+
+
+def is_reasoning_model(model: str) -> bool:
+    """True for models that accept the Responses API `reasoning` param.
+    Everything from gpt-5 onward (and the o-series) is a reasoning model;
+    only the legacy gpt-3.5 / gpt-4 / gpt-4o / gpt-4.1 lines are not."""
+    m = (model or "").lower()
+    return not m.startswith(("gpt-3", "gpt-4"))

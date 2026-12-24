@@ -15,7 +15,7 @@ from pydantic import BaseModel
 
 import cache
 import db
-from config import get_settings
+from config import get_settings, is_reasoning_model
 from gpt_search import run_gpt_event_search
 from work_email import is_valid_work_email, verify_work_email, WORK_EMAIL_ERROR
 
@@ -98,7 +98,7 @@ async def search(req: SearchRequest, request: Request):
 
     # Cache miss → run the slow GPT search in the BACKGROUND and return a
     # job id the frontend polls (api.pollSearchStatus). A synchronous
-    # 2-3 min gpt-5 request is fragile on Render (a redeploy or proxy
+    # 2-3 min web-search request is fragile on Render (a redeploy or proxy
     # timeout strands it mid-flight and the page hangs forever); the
     # queued pattern survives that — the browser polls a fast status
     # endpoint instead of holding one long connection open.
@@ -413,7 +413,7 @@ async def parse_icp(req: ParseIcpRequest):
 
     try:
         import json as _json
-        from openai import AsyncOpenAI
+        from openai import AsyncOpenAI, BadRequestError
         client = AsyncOpenAI(api_key=settings.openai_api_key, timeout=8)
         kwargs = dict(
             model=settings.openai_parse_model,
@@ -423,9 +423,19 @@ async def parse_icp(req: ParseIcpRequest):
             # can never make the form feel slow or cost real money.
             max_output_tokens=300,
         )
-        if settings.openai_parse_model.lower().startswith(("gpt-5", "o1", "o3", "o4")):
-            kwargs["reasoning"] = {"effort": "minimal"}
-        resp = await client.responses.create(**kwargs)
+        if is_reasoning_model(settings.openai_parse_model):
+            # No thinking pass - the chips must feel instant.
+            kwargs["reasoning"] = {"effort": "none"}
+        try:
+            resp = await client.responses.create(**kwargs)
+        except BadRequestError as e:
+            if "reasoning" not in kwargs or "reasoning" not in str(e).lower():
+                raise
+            # Model rejects effort "none": use its default effort, with
+            # headroom so reasoning tokens can't starve the JSON reply.
+            kwargs.pop("reasoning")
+            kwargs["max_output_tokens"] = 2000
+            resp = await client.responses.create(**kwargs)
         raw = resp.output_text.strip()
         if raw.startswith("```"):
             raw = raw.strip("`\n")
