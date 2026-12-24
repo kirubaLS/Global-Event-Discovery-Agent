@@ -409,6 +409,7 @@ def _send_email(to: str, pdf_bytes: bytes, company_name: str) -> None:
         params = {
             "from":    from_addr,
             "to":      [to],
+            "reply_to": settings.contact_email,
             "subject": subject,
             "html": f"""
 <p>Hi there,</p>
@@ -420,7 +421,7 @@ and pipeline projections based on your ICP.</p>
   Meeting package pricing is quoted in USD, plus local taxes as applicable.
 </p>
 <p>
-  <a href="https://leadstrategus.com/contact/" style="
+  <a href="https://leadstrategus.com/contact/?utm_source=expotofunnel&utm_medium=email&utm_campaign=event-report" style="
     display:inline-block;background:linear-gradient(135deg,#06b6d4,#3b82f6);
     color:white;padding:10px 20px;border-radius:8px;text-decoration:none;font-weight:700;font-size:14px;">
     Schedule a Strategy Call →
@@ -429,7 +430,8 @@ and pipeline projections based on your ICP.</p>
 <p style="font-size:12px;color:#6b7280;">
   <strong>Right Show. Booked Meetings that Flow. Real Pipeline Growth.</strong><br/>
   ExpoToFunnel · a LeadStrategus Private Limited product<br/>
-  <a href="https://www.expotofunnel.com">expotofunnel.com</a><br/>
+  <a href="https://www.expotofunnel.com">expotofunnel.com</a> ·
+  <a href="mailto:{settings.contact_email}?subject=%5BExpoToFunnel%5D%20Report%20enquiry">{settings.contact_email}</a><br/>
   Registered office: C/o WeWork Zenia, Hiranandani Circle, Thane West, 400607, India<br/>
   Bengaluru office: Brigade Tech Park, near ITPL Main Road, Pattandur Agrahara, Whitefield, Bengaluru, Karnataka 560066, India
 </p>""",

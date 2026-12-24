@@ -33,6 +33,7 @@ import CookieBanner      from './components/CookieBanner'
 import NotFoundPage      from './components/NotFoundPage'
 import { api }           from './api/client'
 import { pushEvent }     from './lib/gtm'
+import { CONTACT_URL }   from './lib/contact'
 import { motion }        from 'framer-motion'
 import { ArrowRight }    from 'lucide-react'
 import './App.css'
@@ -202,7 +203,7 @@ function LandingFooter({ onNavigate }) {
           ))}
         </nav>
         <a
-          href="https://leadstrategus.com/contact/"
+          href={CONTACT_URL}
           target="_blank"
           rel="noopener noreferrer"
           className="ld-footer-copy"

@@ -240,7 +240,7 @@ async def _send_otp_brevo(to: str, code: str) -> None:
             json={
                 "sender": {"name": "ExpoToFunnel", "email": sender},
                 "to": [{"email": to}],
-                "replyTo": {"name": "ExpoToFunnel", "email": sender},
+                "replyTo": {"name": "ExpoToFunnel", "email": settings.contact_email},
                 "subject": f"{code} is your ExpoToFunnel verification code",
                 "htmlContent": _otp_email_html(code),
                 # Both parts, so the message is multipart rather than
@@ -267,6 +267,7 @@ def _send_otp_smtp(to: str, code: str) -> None:
     msg["Subject"] = f"{code} is your ExpoToFunnel verification code"
     msg["From"] = f"ExpoToFunnel <{sender}>"
     msg["To"] = to
+    msg["Reply-To"] = f"ExpoToFunnel <{settings.contact_email}>"
     msg.attach(MIMEText(_otp_email_text(code), "plain"))
     msg.attach(MIMEText(_otp_email_html(code), "html"))
 
@@ -287,7 +288,7 @@ def _send_otp_resend(to: str, code: str) -> None:
     resend.Emails.send({
         "from": f"ExpoToFunnel <{settings.resend_from_email}>",
         "to": [to],
-        "reply_to": settings.resend_from_email,
+        "reply_to": settings.contact_email,
         "subject": f"{code} is your ExpoToFunnel verification code",
         "html": _otp_email_html(code),
         "text": _otp_email_text(code),

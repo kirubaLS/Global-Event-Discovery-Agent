@@ -88,6 +88,13 @@ class Settings(BaseSettings):
     resend_api_key: str = ""
     resend_from_email: str = "reports@expotofunnel.com"
 
+    # ── Public contact address ────────────────────────────────────
+    # The one shared LeadStrategus inbox. Used as Reply-To on every
+    # outgoing mail (OTP + report): the From address must stay a sender
+    # verified with the mail provider, but replies land here. The
+    # "ExpoToFunnel" display name and subject identify the source site.
+    contact_email: str = "mail@leadstrategus.com"
+
     class Config:
         env_file = ".env"
         extra = "ignore"

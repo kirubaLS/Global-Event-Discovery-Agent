@@ -2,7 +2,8 @@
     Company: LeadStrategus
     Product: ExpoToFunnel
     Site: https://www.expotofunnel.com/
-    Contact: https://leadstrategus.com/contact/
+    Contact: mail@leadstrategus.com (subject tag: [ExpoToFunnel])
+    Contact page: https://leadstrategus.com/contact/?utm_source=expotofunnel&utm_medium=referral
     Location: Bangalore, Karnataka, India
 
 /* SITE */
